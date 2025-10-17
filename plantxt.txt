@@ -1,0 +1,8 @@
+python-backend/
+├── app.py           # 主应用入口
+├── models.py        # 数据模型
+├── routes/          # 路由处理
+│   ├── user_routes.py
+│   ├── itinerary_routes.py
+│   └── emergency_routes.py
+└── config.py        # 配置文件
