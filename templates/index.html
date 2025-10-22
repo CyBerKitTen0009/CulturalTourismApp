@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛微私-苗族文化旅游APP</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            }
+            .btn-emergency {
+                @apply fixed bottom-6 right-6 bg-red-500 text-white rounded-full w-16 h-16 flex items-center justify-center shadow-lg transform transition-transform hover:scale-110;
+            }
+            .error-text {
+                @apply text-red-500 text-sm mt-1 hidden; /* 错误提示样式 */
+            }
+            .loading-state {
+                @apply text-center py-3 text-gray-500 hidden; /* 加载状态样式 */
+            }
+            .success-state {
+                @apply text-center py-3 text-green-600 hidden; /* 成功提示样式 */
+            }
+        }
+    </style>
+    <!-- 引入axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<!-- 导航栏 -->
+<nav class="bg-green-600 text-white shadow-md">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+            <i class="fas fa-mountain text-2xl"></i>
+            <h1 class="text-xl font-bold">赛微私</h1>
+            <span class="text-sm bg-white text-green-600 px-2 py-1 rounded">苗族文化旅游</span>
+        </div>
+        <div>
+            <i class="fas fa-user-circle text-xl"></i>
+        </div>
+    </div>
+</nav>
+
+<!-- 主内容区 -->
+<main class="container mx-auto px-4 py-6">
+    <!-- 步骤指示器 -->
+    <div class="flex justify-between items-center mb-8">
+        <div class="flex flex-col items-center">
+            <div id="step1-indicator" class="w-10 h-10 rounded-full bg-green-600 text-white flex items-center justify-center mb-2">1</div>
+            <span class="text-sm">用户信息</span>
+        </div>
+        <div class="flex-1 h-1 bg-gray-200 mx-2">
+            <div id="step1-progress" class="h-full bg-green-600 w-0 transition-all duration-500"></div>
+        </div>
+        <div class="flex flex-col items-center">
+            <div id="step2-indicator" class="w-10 h-10 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center mb-2">2</div>
+            <span class="text-sm">选择模式</span>
+        </div>
+        <div class="flex-1 h-1 bg-gray-200 mx-2">
+            <div id="step2-progress" class="h-full bg-green-600 w-0 transition-all duration-500"></div>
+        </div>
+        <div class="flex flex-col items-center">
+            <div id="step3-indicator" class="w-10 h-10 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center mb-2">3</div>
+            <span class="text-sm">查看行程</span>
+        </div>
+    </div>
+
+    <!-- 步骤1：用户信息填写（增强版） -->
+    <section id="step1" class="card-shadow bg-white rounded-lg p-6 mb-8">
+        <h2 class="text-xl font-bold mb-4 text-gray-800">填写用户信息</h2>
+        <form id="userForm" class="space-y-4">
+            <!-- 姓名 -->
+            <div>
+                <label for="userName" class="block text-sm font-medium text-gray-700 mb-1">姓名 <span class="text-red-500">*</span></label>
+                <input type="text" id="userName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="请输入姓名">
+                <div id="userNameError" class="error-text">请输入姓名</div>
+            </div>
+
+            <!-- 用户类型 -->
+            <div>
+                <label for="userType" class="block text-sm font-medium text-gray-700 mb-1">用户类型 <span class="text-red-500">*</span></label>
+                <select id="userType" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <option value="">请选择用户类型</option>
+                    <option value="学生">学生（特种兵模式）</option>
+                    <option value="亲子">亲子（家旅模式）</option>
+                    <option value="老年人">老年人（康养模式）</option>
+                    <option value="文博爱好者">文博爱好者（文博考古模式）</option>
+                </select>
+                <div id="userTypeError" class="error-text">请选择用户类型</div>
+            </div>
+
+            <!-- 手机号码 -->
+            <div>
+                <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">手机号码 <span class="text-red-500">*</span></label>
+                <input type="tel" id="phone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="请输入11位手机号">
+                <div id="phoneError" class="error-text">请输入正确的11位手机号</div>
+            </div>
+
+            <!-- 紧急联系人 -->
+            <div>
+                <label for="emergencyContact" class="block text-sm font-medium text-gray-700 mb-1">紧急联系人 <span class="text-red-500">*</span></label>
+                <input type="text" id="emergencyContact" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="请输入紧急联系人姓名">
+                <div id="emergencyContactError" class="error-text">请输入紧急联系人</div>
+            </div>
+
+            <!-- 紧急联系人电话 -->
+            <div>
+                <label for="emergencyPhone" class="block text-sm font-medium text-gray-700 mb-1">紧急联系人电话 <span class="text-red-500">*</span></label>
+                <input type="tel" id="emergencyPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="请输入紧急联系人电话">
+                <div id="emergencyPhoneError" class="error-text">请输入正确的11位紧急联系人电话</div>
+            </div>
+
+            <!-- 旅游偏好 -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">旅游偏好（可多选）</label>
+                <div class="flex flex-wrap gap-2">
+                    <label class="inline-flex items-center">
+                        <input type="checkbox" class="form-checkbox text-green-600" value="低成本出行">
+                        <span class="ml-2 text-sm">低成本出行</span>
+                    </label>
+                    <label class="inline-flex items-center">
+                        <input type="checkbox" class="form-checkbox text-green-600" value="文化体验">
+                        <span class="ml-2 text-sm">文化体验</span>
+                    </label>
+                    <label class="inline-flex items-center">
+                        <input type="checkbox" class="form-checkbox text-green-600" value="亲子互动">
+                        <span class="ml-2 text-sm">亲子互动</span>
+                    </label>
+                    <label class="inline-flex items-center">
+                        <input type="checkbox" class="form-checkbox text-green-600" value="康养休闲">
+                        <span class="ml-2 text-sm">康养休闲</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 提交按钮与状态提示 -->
+            <button type="button" id="toStep2" class="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors">
+                下一步：选择旅游模式
+            </button>
+            <div id="step1Loading" class="loading-state">
+                <i class="fas fa-spinner fa-spin mr-2"></i>提交中...
+            </div>
+            <div id="step1Success" class="success-state">
+                <i class="fas fa-check-circle mr-2"></i>信息提交成功，正在跳转...
+            </div>
+        </form>
+    </section>
+
+    <!-- 步骤2：选择旅游模式（保持不变） -->
+    <section id="step2" class="card-shadow bg-white rounded-lg p-6 mb-8 hidden">
+        <h2 class="text-xl font-bold mb-4 text-gray-800">选择旅游模式</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="border border-gray-200 rounded-lg p-4 hover:border-green-500 hover:shadow-md transition-all cursor-pointer mode-card" data-mode="校旅模式">
+                <div class="flex items-center mb-2">
+                    <i class="fas fa-school text-green-600 text-xl mr-3"></i>
+                    <h3 class="font-bold">校旅模式</h3>
+                </div>
+                <p class="text-sm text-gray-600">适合学生，含研学任务、苗文化课程</p>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-4 hover:border-green-500 hover:shadow-md transition-all cursor-pointer mode-card" data-mode="家旅模式">
+                <div class="flex items-center mb-2">
+                    <i class="fas fa-home text-green-600 text-xl mr-3"></i>
+                    <h3 class="font-bold">家旅模式</h3>
+                </div>
+                <p class="text-sm text-gray-600">适合亲子，含身份互换任务、亲子摄影</p>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-4 hover:border-green-500 hover:shadow-md transition-all cursor-pointer mode-card" data-mode="文博考古模式">
+                <div class="flex items-center mb-2">
+                    <i class="fas fa-book text-green-600 text-xl mr-3"></i>
+                    <h3 class="font-bold">文博考古模式</h3>
+                </div>
+                <p class="text-sm text-gray-600">适合文博爱好者，含VR讲解、文化学者导游</p>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-4 hover:border-green-500 hover:shadow-md transition-all cursor-pointer mode-card" data-mode="康养模式">
+                <div class="flex items-center mb-2">
+                    <i class="fas fa-heartbeat text-green-600 text-xl mr-3"></i>
+                    <h3 class="font-bold">康养模式</h3>
+                </div>
+                <p class="text-sm text-gray-600">适合老年人，含苗药理疗、慢节奏行程</p>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-4 hover:border-green-500 hover:shadow-md transition-all cursor-pointer mode-card" data-mode="特种兵模式">
+                <div class="flex items-center mb-2">
+                    <i class="fas fa-running text-green-600 text-xl mr-3"></i>
+                    <h3 class="font-bold">特种兵模式</h3>
+                </div>
+                <p class="text-sm text-gray-600">适合大学生，含平价住宿、AA拼团</p>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-4 hover:border-green-500 hover:shadow-md transition-all cursor-pointer mode-card" data-mode="乡村休闲模式">
+                <div class="flex items-center mb-2">
+                    <i class="fas fa-leaf text-green-600 text-xl mr-3"></i>
+                    <h3 class="font-bold">乡村休闲模式</h3>
+                </div>
+                <p class="text-sm text-gray-600">适合休闲游客，含农家体验、原生态美食</p>
+            </div>
+        </div>
+        <div class="mt-6 flex justify-between">
+            <button type="button" id="backToStep1" class="bg-gray-200 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-300 transition-colors">
+                返回上一步
+            </button>
+            <button type="button" id="toStep3" class="bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors hidden">
+                生成行程
+            </button>
+        </div>
+    </section>
+
+    <!-- 步骤3：查看行程（保持不变） -->
+    <section id="step3" class="card-shadow bg-white rounded-lg p-6 mb-8 hidden">
+        <h2 class="text-xl font-bold mb-4 text-gray-800">您的专属行程</h2>
+        <div id="itineraryInfo" class="space-y-4">
+            <div class="text-center text-gray-500 py-8">请选择旅游模式生成行程</div>
+        </div>
+        <div class="mt-6 flex justify-between">
+            <button type="button" id="backToStep2" class="bg-gray-200 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-300 transition-colors">
+                返回选择模式
+            </button>
+            <button type="button" id="reselect" class="bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors">
+                重新选择
+            </button>
+        </div>
+    </section>
+</main>
+
+<!-- 紧急求助按钮（保持不变） -->
+<button id="emergencyHelp" class="btn-emergency">
+    <i class="fas fa-exclamation-triangle text-2xl"></i>
+</button>
+
+<!-- 紧急求助弹窗（保持不变） -->
+<div id="emergencyModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+        <div class="text-center mb-4">
+            <i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-2"></i>
+            <h3 class="text-xl font-bold text-gray-800">紧急求助</h3>
+        </div>
+        <p class="text-gray-600 mb-4">已向您的紧急联系人发送求助信息，包含您的当前位置。</p>
+        <div id="emergencyContactInfo" class="mb-4">
+            <!-- 紧急联系人信息将通过JS动态生成 -->
+        </div>
+        <button id="closeModal" class="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors">
+            确认
+        </button>
+    </div>
+</div>
+
+<script>
+    // 存储当前用户与选择的旅游模式（userId从后端获取）
+    let currentUser = {};
+    let selectedMode = "";
+    // 后端API基础地址（根据实际后端服务修改）
+    const API_BASE_URL = "http://127.0.0.1:5100";
+
+    // 步骤1 → 步骤2：提交用户信息（增强版：添加表单验证、状态提示）
+    document.getElementById("toStep2").addEventListener("click", async function() {
+        // 1. 收集表单数据
+        const formData = {
+            userName: document.getElementById("userName").value.trim(),
+            userType: document.getElementById("userType").value,
+            phone: document.getElementById("phone").value.trim(),
+            emergencyContact: document.getElementById("emergencyContact").value.trim(),
+            emergencyPhone: document.getElementById("emergencyPhone").value.trim(),
+            preferences: Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value)
+        };
+
+        // 2. 表单验证（显示具体错误提示）
+        if (!validateForm(formData)) {
+            return;
+        }
+
+        // 3. 显示加载状态，隐藏按钮
+        showElement("toStep2", false);
+        showElement("step1Loading", true);
+
+        try {
+            // 4. 调用后端API提交数据
+            const response = await axios.post(`${API_BASE_URL}/api/user`, formData);
+
+            // 5. 保存用户信息（含后端返回的userId）
+            currentUser = {
+                userId: response.data.userId,
+                ...formData
+            };
+
+            // 6. 显示成功提示，延迟跳转
+            showElement("step1Loading", false);
+            showElement("step1Success", true);
+            setTimeout(() => {
+                // 切换到步骤2（UI更新）
+                document.getElementById("step1").classList.add("hidden");
+                document.getElementById("step2").classList.remove("hidden");
+                document.getElementById("step1-progress").style.width = "100%";
+                document.getElementById("step2-indicator").classList.remove("bg-gray-300", "text-gray-600");
+                document.getElementById("step2-indicator").classList.add("bg-green-600", "text-white");
+                // 重置步骤1状态（便于返回时重新填写）
+                resetStep1State();
+            }, 1500);
+
+        } catch (error) {
+            // 7. 处理错误，恢复状态
+            console.error("用户信息提交失败：", error);
+            alert("提交失败，请检查后端服务是否启动");
+            showElement("step1Loading", false);
+            showElement("toStep2", true);
+        }
+    });
+
+    // 表单验证函数（显示具体字段错误）
+    function validateForm(data) {
+        let isValid = true;
+
+        // 验证姓名
+        if (!data.userName) {
+            showError("userNameError", true);
+            isValid = false;
+        } else {
+            showError("userNameError", false);
+        }
+
+        // 验证用户类型
+        if (!data.userType) {
+            showError("userTypeError", true);
+            isValid = false;
+        } else {
+            showError("userTypeError", false);
+        }
+
+        // 验证手机号（11位数字）
+        if (!/^\d{11}$/.test(data.phone)) {
+            showError("phoneError", true);
+            isValid = false;
+        } else {
+            showError("phoneError", false);
+        }
+
+        // 验证紧急联系人
+        if (!data.emergencyContact) {
+            showError("emergencyContactError", true);
+            isValid = false;
+        } else {
+            showError("emergencyContactError", false);
+        }
+
+        // 验证紧急联系人电话（11位数字）
+        if (!/^\d{11}$/.test(data.emergencyPhone)) {
+            showError("emergencyPhoneError", true);
+            isValid = false;
+        } else {
+            showError("emergencyPhoneError", false);
+        }
+
+        return isValid;
+    }
+
+    // 显示/隐藏错误提示
+    function showError(elementId, show) {
+        const element = document.getElementById(elementId);
+        element.classList.toggle("hidden", !show);
+    }
+
+    // 显示/隐藏元素（通用函数）
+    function showElement(elementId, show) {
+        const element = document.getElementById(elementId);
+        element.classList.toggle("hidden", !show);
+    }
+
+    // 重置步骤1状态（用于返回时恢复初始状态）
+    function resetStep1State() {
+        showElement("toStep2", true);
+        showElement("step1Loading", false);
+        showElement("step1Success", false);
+        // 清空错误提示（保留输入内容，便于用户修改）
+        showError("userNameError", false);
+        showError("userTypeError", false);
+        showError("phoneError", false);
+        showError("emergencyContactError", false);
+        showError("emergencyPhoneError", false);
+    }
+
+    // 步骤2：选择旅游模式（保持不变）
+    document.querySelectorAll(".mode-card").forEach(card => {
+        card.addEventListener("click", function() {
+            document.querySelectorAll(".mode-card").forEach(c => {
+                c.classList.remove("border-green-500", "bg-green-50");
+            });
+            this.classList.add("border-green-500", "bg-green-50");
+            selectedMode = this.getAttribute("data-mode");
+            document.getElementById("toStep3").classList.remove("hidden");
+        });
+    });
+
+    // 生成行程详情（保持不变）
+    async function generateItinerary(mode) {
+        try {
+            const response = await axios.get(`${API_BASE_URL}/api/itinerary/${mode}`);
+            const itinerary = response.data;
+
+            const itineraryHtml = `
+                <div class="border-b pb-4 mb-4">
+                    <h3 class="text-lg font-bold text-gray-800">行程ID：${itinerary.id}</h3>
+                    <p class="text-sm text-gray-600">用户：${currentUser.userName}（${currentUser.userType}）</p>
+                    <p class="text-sm text-gray-600">旅游模式：${mode}</p>
+                    <p class="text-sm text-gray-600">行程天数：${itinerary.days}天</p>
+                    <p class="text-sm text-yellow-600">${itinerary.priceTips}</p>
+                </div>
+                <h4 class="font-bold text-gray-800 mb-2">每日行程：</h4>
+                <ul class="space-y-2">
+                    ${itinerary.schedule.map(day => `<li class="flex items-start">
+                        <i class="fas fa-check-circle text-green-600 mt-1 mr-2"></i>
+                        <span>${day}</span>
+                    </li>`).join('')}
+                </ul>
+            `;
+            document.getElementById("itineraryInfo").innerHTML = itineraryHtml;
+
+        } catch (error) {
+            console.error("获取行程失败：", error);
+            document.getElementById("itineraryInfo").innerHTML = `<div class="text-center text-red-500 py-8">获取行程失败，请重试</div>`;
+        }
+    }
+
+    // 步骤2 → 步骤3：生成行程（保持不变）
+    document.getElementById("toStep3").addEventListener("click", function() {
+        if (!selectedMode) {
+            alert("请选择旅游模式");
+            return;
+        }
+
+        document.getElementById("step2").classList.add("hidden");
+        document.getElementById("step3").classList.remove("hidden");
+        document.getElementById("step2-progress").style.width = "100%";
+        document.getElementById("step3-indicator").classList.remove("bg-gray-300", "text-gray-600");
+        document.getElementById("step3-indicator").classList.add("bg-green-600", "text-white");
+
+        generateItinerary(selectedMode);
+    });
+
+    // 返回步骤1（保持不变，补充重置状态）
+    document.getElementById("backToStep1").addEventListener("click", function() {
+        document.getElementById("step2").classList.add("hidden");
+        document.getElementById("step1").classList.remove("hidden");
+        document.getElementById("step2-indicator").classList.add("bg-gray-300", "text-gray-600");
+        document.getElementById("step2-indicator").classList.remove("bg-green-600", "text-white");
+        document.getElementById("step1-progress").style.width = "0";
+        // 重置步骤2选择状态
+        document.querySelectorAll(".mode-card").forEach(c => {
+            c.classList.remove("border-green-500", "bg-green-50");
+        });
+        document.getElementById("toStep3").classList.add("hidden");
+        selectedMode = "";
+    });
+
+    // 返回步骤2（保持不变）
+    document.getElementById("backToStep2").addEventListener("click", function() {
+        document.getElementById("step3").classList.add("hidden");
+        document.getElementById("step2").classList.remove("hidden");
+        document.getElementById("step3-indicator").classList.add("bg-gray-300", "text-gray-600");
+        document.getElementById("step3-indicator").classList.remove("bg-green-600", "text-white");
+        document.getElementById("step2-progress").style.width = "0";
+    });
+
+    // 重新选择旅游模式（保持不变）
+    document.getElementById("reselect").addEventListener("click", function() {
+        document.getElementById("step3").classList.add("hidden");
+        document.getElementById("step2").classList.remove("hidden");
+        document.getElementById("step3-indicator").classList.add("bg-gray-300", "text-gray-600");
+        document.getElementById("step3-indicator").classList.remove("bg-green-600", "text-white");
+        document.getElementById("step2-progress").style.width = "0";
+        document.querySelectorAll(".mode-card").forEach(c => {
+            c.classList.remove("border-green-500", "bg-green-50");
+        });
+        document.getElementById("toStep3").classList.add("hidden");
+        selectedMode = "";
+    });
+
+    // 紧急求助功能（保持不变）
+    document.getElementById("emergencyHelp").addEventListener("click", async function() {
+        if (!currentUser.userId) {
+            alert("请先填写用户信息");
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            async (position) => {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+
+                try {
+                    const response = await axios.post(`${API_BASE_URL}/api/emergency`, {
+                        userId: currentUser.userId,
+                        latitude,
+                        longitude
+                    });
+
+                    const { emergency_contact, emergency_phone, user_name, phone } = response.data;
+                    const modal = document.getElementById("emergencyModal");
+                    const contactInfo = document.getElementById("emergencyContactInfo");
+
+                    contactInfo.innerHTML = `
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-medium">求助用户：</span>
+                            <span>${user_name}</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-medium">用户电话：</span>
+                            <span>${phone}</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-medium">紧急联系人：</span>
+                            <span>${emergency_contact}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">紧急联系人电话：</span>
+                            <span>${emergency_phone}</span>
+                        </div>
+                    `;
+                    modal.classList.remove("hidden");
+
+                } catch (error) {
+                    console.error("紧急求助失败：", error);
+                    alert("求助信息发送失败，请重试");
+                }
+            },
+            (error) => {
+                alert("无法获取位置，请允许位置权限后重试");
+            }
+        );
+    });
+
+    // 关闭紧急求助弹窗（保持不变）
+    document.getElementById("closeModal").addEventListener("click", function() {
+        document.getElementById("emergencyModal").classList.add("hidden");
+    });
+</script>
+</body>
+</html>
